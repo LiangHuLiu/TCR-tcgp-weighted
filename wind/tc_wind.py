@@ -22,6 +22,8 @@ def axi_to_max_wind(track_lon, track_lat, dt_track, tc_v, env_wnds):
 
 # Calculate radius to max wind and radius to gales
 def wind_radii(track_lat, tc_vmax):
+    # Empirical Southern Hemisphere fit added in commit e6dc95a2
+    # ("based on JTWC observations of southern hemisphere TCs").
     rmw = np.exp(4.58 - 0.015 * tc_vmax * 1.94384 + 0.005 * np.abs(track_lat) + np.random.normal(scale=0.39))
     r34 = np.exp(4.08 + 0.008 * tc_vmax * 1.94384 + 0.024 * np.abs(track_lat) + np.random.normal(scale=0.33))
     # Ensure r34 > rmw and r34 < 350km

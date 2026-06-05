@@ -1,0 +1,67 @@
+digraph RunDownscalingWorkflow {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    pad="0.30",
+    nodesep="0.45",
+    ranksep="0.65",
+    fontname="Helvetica",
+    fontsize=28,
+    labelloc="t",
+    label="compute.run_downscaling()"
+  ];
+
+  node [
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#F4F8FF",
+    color="#2F5D9A",
+    penwidth=1.6,
+    fontname="Helvetica",
+    fontsize=18,
+    margin="0.14,0.09"
+  ];
+
+  edge [
+    color="#2F5D9A",
+    penwidth=1.5,
+    arrowsize=0.9,
+    fontname="Helvetica",
+    fontsize=12
+  ];
+
+  S [label="1) Read Controls\nbasin_id, data_ts\nn_tracks, n_procs, years"];
+  P [label="2) Initialize Basin\nb = TC_Basin(basin_id)"];
+  L [label="3) Build Year Tasks\ndask.delayed(run_tracks)"];
+  C [label="4) Parallel Compute\nout = dask.compute(...)"];
+  A [label="5) Aggregate Arrays\nconcat yearly lon/lat/v/vmax/radii\nmonths, basins, years, seeds"];
+  T [label="6) Build Time Axis\nfrom total_track_time_days\nand output_interval_s"];
+  D [label="7) Set Time Coordinate\nmonthly: month=1..12\n6-hourly: timestep=1..1460"];
+  X [label="8) Build xarray.Dataset\ntrack vars + metadata\nseeds_per_month"];
+  O [label="9) Write Outputs\nseed_tries_*.csv\ntc_tries_*.csv\ntracks_*.nc"];
+  E [label="10) Finish\nprint saved file + runtime"];
+
+  SUB [
+    shape=note,
+    fillcolor="#FFF7E8",
+    color="#C17D11",
+    fontcolor="#6A4300",
+    penwidth=1.2,
+    fontsize=13,
+    label="run_tracks(year) returns:\n(tc_lon, tc_lat, tc_v, tc_m, tc_vmax, tc_rmax, tc_r34,\n tc_env_wnds, tc_month, tc_basin, n_seeds, seed_tries, tc_tries)"
+  ];
+
+  { rank=same; S; P; L }
+  { rank=same; C; A; T }
+  { rank=same; D; X; O }
+
+  S -> P -> L -> C -> A -> T -> D -> X -> O -> E;
+  L -> SUB [style=dashed, color="#C17D11"];
+
+  S -> C [style=invis, weight=20];
+  P -> A [style=invis, weight=20];
+  L -> T [style=invis, weight=20];
+  C -> D [style=invis, weight=20];
+  A -> X [style=invis, weight=20];
+  T -> O [style=invis, weight=20];
+}

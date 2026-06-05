@@ -134,6 +134,69 @@ class BetaAdvectionTrack:
 
         return wnd_grad
 
+    def _expand_steering_coefs(self, steering_coefs):
+        """
+        If coupled_fast provides 2 coefs (upper/lower), expand to nLvl coefs
+        using namelist.steering_coefs as the within-layer distribution.
+        If steering_coefs already matches nLvl, return it.
+        If steering_coefs is None, use namelist.steering_coefs directly.
+        """
+        # baseline distribution across all levels (uncoupled default)
+        base = np.asarray(namelist.steering_coefs, dtype=float)
+
+        if base.size != self.nLvl:
+            raise ValueError(
+                f"namelist.steering_coefs length ({base.size}) != number of steering_levels ({self.nLvl}). "
+                f"steering_levels={namelist.steering_levels}, namelist.steering_coefs={base}"
+            )
+
+        if steering_coefs is None:
+            return base
+
+        sc = np.asarray(steering_coefs, dtype=float)
+
+        # Case 1: coupled already provides per-level weights
+        if sc.size == self.nLvl:
+            return sc
+
+        # Case 2: coupled provides two weights -> interpret as upper/lower totals
+        if sc.size == 2:
+            w_upper, w_lower = sc[0], sc[1]
+
+            levels = np.asarray(namelist.steering_levels, dtype=float)
+
+            # Define "upper" vs "lower" groups.
+            # Here: upper = levels <= 500 hPa, lower = levels > 500 hPa
+            upper_mask = levels <= 500
+            lower_mask = ~upper_mask
+
+            # Use namelist base distribution inside each group
+            base_upper = base[upper_mask]
+            base_lower = base[lower_mask]
+
+            # Normalise within each group (avoid divide-by-zero)
+            su = base_upper.sum()
+            sl = base_lower.sum()
+
+            out = np.zeros(self.nLvl, dtype=float)
+            if su > 0:
+                out[upper_mask] = w_upper * (base_upper / su)
+            # If su==0, distribute equally among upper levels
+            elif upper_mask.any():
+                out[upper_mask] = w_upper / upper_mask.sum()
+
+            if sl > 0:
+                out[lower_mask] = w_lower * (base_lower / sl)
+            elif lower_mask.any():
+                out[lower_mask] = w_lower / lower_mask.sum()
+
+            return out
+
+        raise ValueError(
+            f"steering_coefs length ({sc.size}) is not supported. "
+            f"Expected 2 (upper/lower) or {self.nLvl} (per-level). Got {sc}."
+        )
+
     """ Generate the random Fourier Series """
 
     def gen_synthetic_f(self, N_series=15):
@@ -173,6 +236,25 @@ class BetaAdvectionTrack:
         wnd_grad = self.interp_grad_clim(clon, clat, ct)
         return wnd_grad
 
+    def _validate_steering(self, steering_coefs):
+        """
+        Ensure steering_coefs matches the number of steering levels.
+        If steering_coefs is None, pull from namelist.
+        """
+        if steering_coefs is None:
+            steering_coefs = np.asarray(namelist.steering_coefs, dtype=float)
+        else:
+            steering_coefs = np.asarray(steering_coefs, dtype=float)
+
+        if steering_coefs.size != self.nLvl:
+            raise ValueError(
+                f"steering_coefs length ({steering_coefs.size}) != "
+                f"number of steering_levels ({self.nLvl}). "
+                f"steering_levels={namelist.steering_levels}, "
+                f"steering_coefs={steering_coefs}"
+            )
+        return steering_coefs
+
     """ Calculate the translational speeds from the beta advection model """
 
     def _step_bam_track(self, clon, clat, ts, steering_coefs, gradient_coefs):
@@ -181,7 +263,9 @@ class BetaAdvectionTrack:
         if np.abs(clat) >= 80:
             return (np.zeros(2), np.zeros(self.nWLvl))
         wnds = self._env_winds(clon, clat, ts)
-        u_beta, v_beta = self._calc_beta_motion(clon, clat, ts, gradient_coefs)
+        # steering_coefs = self._validate_steering(steering_coefs)
+        steering_coefs = self._expand_steering_coefs(steering_coefs)
+        u_beta, v_beta = self._calc_beta_motion(clon, clat, ts, steering_coefs, gradient_coefs)
         v_bam = np.zeros(2)
         w_lat = np.cos(np.deg2rad(clat))
         v_beta_sgn = np.sign(clat) * self.v_beta
@@ -202,14 +286,29 @@ class BetaAdvectionTrack:
         return gradient_coefs
 
     """ Calculate beta motion """
-    def _calc_beta_motion(self, clon, clat, ts, gradient_coefs):
+    def _calc_beta_motion(self, clon, clat, ts, steering_coefs, gradient_coefs):
+        """
+        Calculate beta motion using 3 climatological gradient predictors plus
+        scalar steering-flow components uS, vS computed as weighted sums across
+        steering_levels using steering_coefs.
+        """
         wnds = self._env_winds(clon, clat, ts)
-        uS = np.diff(wnds[self.u_Mean_idxs])
-        vS = np.diff(wnds[self.v_Mean_idxs])
-        wnd_grad = np.append(self._clim_winds(clon, clat, ts), np.array([uS, vS]))
-        # Scaling factors:
-        wnd_grad = wnd_grad * np.array([10e5, 10e5, 10e11, 1., 1.])
-        wnd_grad = np.append(np.array([1]), wnd_grad)
+        # steering_coefs = self._validate_steering(steering_coefs)
+        steering_coefs = self._expand_steering_coefs(steering_coefs)
+        # --- scalar steering flow components (keeps wnd_grad length = 5) ---
+        # uS, vS are weighted sums across the steering levels:
+        uS = float(np.dot(wnds[self.u_Mean_idxs], steering_coefs))
+        vS = float(np.dot(wnds[self.v_Mean_idxs], steering_coefs))
+
+        # 3 fixed climatological gradients + (uS, vS) => 5 predictors
+        wnd_grad = np.append(self._clim_winds(clon, clat, ts), np.array([uS, vS], dtype=float))
+
+        # scaling (length 5, consistent with predictors above)
+        wnd_grad = wnd_grad * np.array([10e5, 10e5, 10e11, 1.0, 1.0], dtype=float)
+
+        # prepend intercept => length 6 total, matches gradient_coefs shape (2,6)
+        wnd_grad = np.append(np.array([1.0], dtype=float), wnd_grad)
+
         u_beta, v_beta = np.dot(wnd_grad, gradient_coefs.T)
         return u_beta, v_beta
 

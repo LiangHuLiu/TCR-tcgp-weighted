@@ -1,0 +1,29 @@
+track_files=10 years=1980-2021 threshold_ms=18.006
+density units are unique-track grid-cell hits per year on 1-degree cells; model normalized by number of ensemble files.
+
+[NW_WA_coastal] lon=112-124 lat=-22--15
+obs                    mean=0.3478 sum=29.2143 ncell=84
+model_raw_full         mean=0.6894 sum=57.9071 ncell=84
+model_raw_postgen      mean=0.4370 sum=36.7048 ncell=84
+model_filtered_35kt    mean=0.3405 sum=28.6000 ncell=84
+filtered/raw_postgen=0.779
+raw_postgen/obs=1.256
+filtered/obs=0.979
+
+[WA_inland_bias_core] lon=112-126 lat=-27--18
+obs                    mean=0.1863 sum=23.4762 ncell=126
+model_raw_full         mean=0.3855 sum=48.5738 ncell=126
+model_raw_postgen      mean=0.3467 sum=43.6881 ncell=126
+model_filtered_35kt    mean=0.1494 sum=18.8238 ncell=126
+filtered/raw_postgen=0.431
+raw_postgen/obs=1.861
+filtered/obs=0.802
+
+[WA_broader_inland] lon=110-130 lat=-30--18
+obs                    mean=0.1296 sum=31.0952 ncell=240
+model_raw_full         mean=0.3192 sum=76.6095 ncell=240
+model_raw_postgen      mean=0.2960 sum=71.0286 ncell=240
+model_filtered_35kt    mean=0.0992 sum=23.8024 ncell=240
+filtered/raw_postgen=0.335
+raw_postgen/obs=2.284
+filtered/obs=0.765

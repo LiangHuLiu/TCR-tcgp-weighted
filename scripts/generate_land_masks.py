@@ -1,4 +1,3 @@
-from global_land_mask import globe
 import numpy as np
 from util import basins
 import xarray as xr
@@ -19,6 +18,14 @@ def generate_land_masks():
         fn_exists[i] = os.path.exists('land/%s' % fns[i])
     if np.all(fn_exists):
         return
+
+    try:
+        from global_land_mask import globe
+    except ModuleNotFoundError as exc:
+        raise ModuleNotFoundError(
+            'global_land_mask is only required when land/*.nc masks are missing. '
+            'The current run needs to generate masks, but the package is not installed.'
+        ) from exc
 
     # Generate global land mask
     lat = np.linspace(-90, 90, 721)

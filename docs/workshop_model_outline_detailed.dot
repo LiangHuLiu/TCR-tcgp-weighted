@@ -1,0 +1,126 @@
+digraph TCDownscalingWorkshopOutline {
+  graph [
+    rankdir=LR,
+    splines=true,
+    overlap=false,
+    fontsize=11,
+    fontname="Helvetica",
+    labelloc=t,
+    label="Tropical Cyclone Risk Downscaling Model: Detailed Workshop Outline"
+  ];
+
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="Helvetica",
+    fontsize=10,
+    color="#2f3b52",
+    penwidth=1.1,
+    fillcolor="#f4f7fb"
+  ];
+
+  edge [
+    color="#3c4a63",
+    arrowsize=0.8,
+    penwidth=1.1,
+    fontname="Helvetica",
+    fontsize=9
+  ];
+
+  /* Inputs */
+  subgraph cluster_inputs {
+    label="External Inputs + Configuration";
+    color="#8ea3c5";
+    style="rounded";
+
+    cfg [label="Config\nnamelist.py\n(basin, years, levels, thresholds)", fillcolor="#eaf1ff"];
+    raw [label="Raw Climate NetCDF (ERA5/CMIP6)\nLoaded via util/input.py", fillcolor="#eaf1ff"];
+    vars [label="Key Variables\nSST, MSLP, T, q, u, v\n(+ pressure/lat/lon/time coords)", fillcolor="#eaf1ff"];
+    masks [label="Land/Basin Masks\nscripts/generate_land_masks.py\nland/<BASIN>.nc", fillcolor="#eaf1ff"];
+  }
+
+  /* Preprocessing */
+  subgraph cluster_pre {
+    label="Preprocessing (compute.compute_downscaling_inputs)";
+    color="#92b59d";
+    style="rounded";
+
+    wind_stats [label="track/env_wind.py\n-> env_wnd_*.nc\nMonthly wind means/covariances\n+ DLM gradients", fillcolor="#ecf8ef"];
+    thermo [label="thermo/calc_thermo.py\n-> thermo_*.nc\nvmax (PI), chi, rh_mid", fillcolor="#ecf8ef"];
+    genesis [label="genesis/calc_genesis.py\n-> tcgp_*.nc\nTC Genesis Parameter (TCGP)\nfrom PI + RH + shear + vorticity", fillcolor="#ecf8ef"];
+  }
+
+  /* Track generation */
+  subgraph cluster_core {
+    label="Core Monte Carlo Downscaling (compute.run_tracks)";
+    color="#c9a66b";
+    style="rounded";
+
+    seed [label="Seed Generator\nRandom basin/ocean location + random month/timestep\nArea-weighted latitude sampling", fillcolor="#fff7e8"];
+    seed_gate [shape=diamond, label="Genesis Acceptance\nrand < local TCGP\nand PI > 35 m/s", fillcolor="#fff1d9", color="#b2791f"];
+
+    track_mod [label="Track Model\ntrack/bam_track.py\nBeta-advection + steering levels\n+ stochastic Fourier perturbations", fillcolor="#ffeccb"];
+    intensity_mod [label="Intensity Model\nintensity/coupled_fast.py\nODE state: [lon, lat, v, m]\nFAST physics + ocean coupling", fillcolor="#ffeccb"];
+    coupled [label="Coupled Integration\nsolve_ivp over track lifetime\nStop events: basin exit, |lat|<=2, weak storm", fillcolor="#ffeccb"];
+
+    tc_gate [shape=diamond, label="TC Retention Filters\n2-day/lifetime wind thresholds\nand vmax threshold", fillcolor="#fff1d9", color="#b2791f"];
+    diag [label="Diagnostics\nwind/tc_wind.py\nvmax, rmax, r34, env winds", fillcolor="#fff7e8"];
+  }
+
+  /* Outputs */
+  subgraph cluster_out {
+    label="Outputs";
+    color="#8e8e8e";
+    style="rounded";
+
+    trk_nc [label="tracks_*.nc\nlon_trks, lat_trks, v_trks, m_trks,\nvmax_trks, rmax_trks, r34_trks,\nu/v 250/850 hPa, tc_month, tc_years", fillcolor="#f3f3f3"];
+    seed_csv [label="seed_tries_*.csv\naccepted genesis attempts", fillcolor="#f3f3f3"];
+    tc_csv [label="tc_tries_*.csv\nrejected/non-TC attempts", fillcolor="#f3f3f3"];
+    plots [label="Workshop Figures\nscripts/plot*.py\n(tracks, genesis, density, landfall, LMI)", fillcolor="#f3f3f3"];
+  }
+
+  /* Explicit provenance notes */
+  tc_intensity_src [label="TC Intensity Comes From\n- local PI (thermo vmax)\n- ventilation S*chi (wind + thermo)\n- ocean feedback (MLD + strat)\n- land/ocean mask + bathymetry", fillcolor="#fdeff1", color="#9d3a47"];
+  tc_track_src [label="TC Track Comes From\n- steering flow from env_wnd means\n- beta-drift and gradient predictors\n- stochastic perturbation Fs(t)", fillcolor="#eef4ff", color="#395a95"];
+  tc_gen_src [label="TC Genesis Comes From\n- tcgp_*.nc probability field\n- random seeding in space/time\n- ocean mask + PI threshold", fillcolor="#eff8ee", color="#3f7a49"];
+
+  /* Main flow */
+  cfg -> raw;
+  raw -> vars;
+  cfg -> masks;
+
+  vars -> wind_stats [label="u,v"];
+  vars -> thermo [label="SST, MSLP, T, q"];
+  wind_stats -> genesis [label="shear, vorticity"];
+  thermo -> genesis [label="PI + RH"];
+
+  masks -> seed;
+  genesis -> seed_gate [label="local TCGP"];
+  thermo -> seed_gate [label="local PI"];
+  seed -> seed_gate;
+
+  seed_gate -> seed [label="reject seed", color="#8a5a15"];
+  seed_gate -> track_mod [label="accept seed", color="#8a5a15"];
+  seed_gate -> intensity_mod [style=invis];
+
+  wind_stats -> track_mod [label="steering means/cov + gradients"];
+  thermo -> intensity_mod [label="PI (vmax), chi, RH init"];
+  masks -> intensity_mod [label="land mask"];
+  track_mod -> coupled [label="translation forcing"];
+  intensity_mod -> coupled [label="dv/dt, dm/dt"];
+
+  coupled -> tc_gate;
+  tc_gate -> seed [label="discard + reseed", color="#8a5a15"];
+  tc_gate -> diag [label="keep storm", color="#8a5a15"];
+
+  coupled -> trk_nc [label="track/intensity history"];
+  diag -> trk_nc [label="vmax/radii/env winds"];
+  seed -> seed_csv [label="all accepted seeds"];
+  tc_gate -> tc_csv [label="failed storms"];
+  trk_nc -> plots;
+
+  /* Provenance links */
+  genesis -> tc_gen_src [style=dashed, color="#3f7a49"];
+  track_mod -> tc_track_src [style=dashed, color="#395a95"];
+  intensity_mod -> tc_intensity_src [style=dashed, color="#9d3a47"];
+}

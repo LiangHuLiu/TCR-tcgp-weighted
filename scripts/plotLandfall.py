@@ -14,16 +14,23 @@ import warnings
 warnings.filterwarnings('ignore', category=RuntimeWarning)
 
 import sys
-cwd = os.path.dirname(os.path.realpath("."))
-parent = os.path.dirname(cwd)
-sys.path.append(cwd)
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(SCRIPT_DIR)
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
 
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 
 
 import namelist
+
+OBS_LABEL = f"IBTrACS {getattr(namelist, 'obs_start_year', 1980)}-{getattr(namelist, 'obs_end_year', 2020)}"
+
+OBS_GENESIS_WIND_THRESHOLD_KT = 35.0
+MODEL_GENESIS_WIND_THRESHOLD_MS = OBS_GENESIS_WIND_THRESHOLD_KT / 1.94384
 
 def savefig(filename, *args, **kwargs):
     """
@@ -110,9 +117,9 @@ def countCrossings(gates, tracks):
 
 def load_obs_tracks():
     # Load IBTrACS data:
-    fn_ib = r"C:\WorkSpace\data\IBTrACS.ALL.v04r00.nc"
-    yearS_ib = namelist.start_year
-    yearE_ib = namelist.end_year
+    fn_ib = r"/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/IBTrACS.ALL.v04r01.nc"
+    yearS_ib = getattr(namelist, 'obs_start_year', 1980)
+    yearE_ib = getattr(namelist, 'obs_end_year', 2020)
     ds_ib = xr.open_dataset(fn_ib)
     dt_ib = np.array(ds_ib['time'][:, 0].values,
                         dtype="datetime64[ms]").astype(object)
@@ -173,7 +180,7 @@ def load_obs_tracks():
                 tc_lmi[mask_f[j]] = float(usa_wind[mask][j, lmi_idx])
 
                 gen_idx = np.nanargmin(
-                    np.abs(usa_wind[mask][j, :] - 35), axis=0)
+                    np.abs(usa_wind[mask][j, :] - OBS_GENESIS_WIND_THRESHOLD_KT), axis=0)
                 gen_lon_hist[mask_f[j]] = ib_lon[mask][j, gen_idx]
                 gen_lat_hist[mask_f[j]] = ib_lat[mask][j, gen_idx]
                 track_lon_hist[mask_f[j], gen_idx:] = ib_lon[mask][j, gen_idx:]
@@ -205,14 +212,14 @@ def load_obs_tracks():
 
 ######################################################
 
-gates = gpd.read_file("C:/WorkSpace/tcha/data/gates.shp")
+gates = gpd.read_file("/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/gates/gates.shp")
 
 exp_name = namelist.exp_name
 exp_prefix = namelist.exp_prefix
 startdate = f'{namelist.start_year}{namelist.start_month:02d}'
 enddate= f'{namelist.end_year}{namelist.end_month:02d}'
 
-filename = f"tracks_*_era5_{startdate}_{enddate}*.nc"
+filename = f"tracks_*_{namelist.exp_prefix}_{startdate}_{enddate}*.nc"
 
 fn_tracks = sorted(glob.glob(f"{namelist.base_directory}/{exp_name}/{filename}"))
 
@@ -248,15 +255,15 @@ mnth_trks = ds['tc_month'].load().data
 lon_genesis = np.full(lon_filt.shape[0], np.nan)
 lat_genesis = np.full(lon_filt.shape[0], np.nan)
 for i in range(lon_filt.shape[0]):
-    if len(np.argwhere(vmax[i, :] >= 15).flatten()) > 0:
-        # Genesis occurs when the TC first achieves 30 knots (15 m/s).
-        gen_idxs = np.argwhere(vmax[i, :] < 15).flatten()
-        idx_gen = np.argwhere(vmax[i, :] >= 15).flatten()[0]
+    if len(np.argwhere(vmax[i, :] >= MODEL_GENESIS_WIND_THRESHOLD_MS).flatten()) > 0:
+        # Genesis occurs when the TC first achieves 35 knots.
+        gen_idxs = np.argwhere(vmax[i, :] < MODEL_GENESIS_WIND_THRESHOLD_MS).flatten()
+        idx_gen = np.argwhere(vmax[i, :] >= MODEL_GENESIS_WIND_THRESHOLD_MS).flatten()[0]
         lon_genesis[i] = lon_trks[i, idx_gen]
         lat_genesis[i] = lat_trks[i, idx_gen]
 
-        # TC decays after it has reached 15 m/s
-        decay_idxs = np.argwhere(vmax[i, :] < 15).flatten()
+        # TC decays after it has reached the 35-knot threshold.
+        decay_idxs = np.argwhere(vmax[i, :] < MODEL_GENESIS_WIND_THRESHOLD_MS).flatten()
         idxs_lmi = np.argwhere(decay_idxs >= np.nanargmax(vmax[i, :])).flatten()
         if len(decay_idxs) > 0 and len(idxs_lmi) > 0:
             idx_decay = decay_idxs[idxs_lmi[0]]
@@ -273,8 +280,9 @@ lon_min = 20; lon_max = 250;
 lat_min = -45; lat_max = 0;
 
 
-freqsamples = pd.read_csv(r"C:\WorkSpace\tropical_cyclone_risk\data\tccount.samples.csv")
-freqsamples['year'] = freqsamples['year']+1981
+freqsamples = pd.read_csv(os.path.join(REPO_ROOT, "data", "tccount.samples.csv"))
+freqsamples['year'] = freqsamples['year']+1980
+freqsample_ntcs = freqsamples['ntcs'].dropna().to_numpy(dtype=int)
 
 print("Loading observed landfalls")
 obstcdf = load_obs_tracks()
@@ -286,11 +294,14 @@ lfsamples = np.zeros((nsamples, len(gates)))
 agglfsamples = np.zeros((nsamples, len(obsagglf)))
 for n in range(nsamples):
     tracks = []
-    # For each year, we sample from the randomly generated time series of
-    # annual TC counts
+    # The sample file contains a historical annual-count distribution rather than
+    # entries for future years like 2060-2100, so we draw from the available
+    # count distribution for each synthetic year.
     for year in range(yearS, yearE+1):
         yidx = np.where(yr_trks==year)[0]
-        ntcs = np.random.choice(freqsamples[freqsamples['year']==year]['ntcs'])
+        if yidx.size == 0 or freqsample_ntcs.size == 0:
+            continue
+        ntcs = int(np.random.choice(freqsample_ntcs))
         r_idxs = np.random.choice(yidx, size=ntcs)
 
         # Random selection of events for the selected year
@@ -337,11 +348,18 @@ alferr = np.vstack((alf10, alf90))
 
 # Plot boxplot of the landfall rates:
 fig, ax = plt.subplots(1, 1, figsize=(12, 6), sharex=True)
-cor = np.corrcoef(obslf['prob'], lfmed)[0, 1]
+obs_rate = (obslf["count"] / nyears).to_numpy(dtype=float)
+sim_rate = (lfmed / nyears).astype(float)
+valid = np.isfinite(obs_rate) & np.isfinite(sim_rate)
+if valid.sum() > 1 and np.nanstd(obs_rate[valid]) > 0 and np.nanstd(sim_rate[valid]) > 0:
+    cor = np.corrcoef(obs_rate[valid], sim_rate[valid])[0, 1]
+    cor_text = f"r = {cor:0.3f}"
+else:
+    cor_text = "r = N/A"
 ax.boxplot(lfsamples / nyears, patch_artist=True,
            medianprops=dict(color='k'),
            flierprops=dict(marker='.', markersize=5))
-ax.plot(obslf.gate, obslf['count'] / nyears,'r*', markersize=10, label="Obs (1980 - 2021)")
+ax.plot(obslf.gate, obslf['count'] / nyears,'r*', markersize=10, label="Obs (1980 - 2020)")
 ax.set_xlim((0, 48))
 ax.set_xticks(np.arange(0, 49,2))
 ymin=0; ymax=np.ceil(np.max(obslf['count'] / nyears))
@@ -349,8 +367,12 @@ ax.set_yticks(np.linspace(0, ymax+.1, 5))
 ax.set_ylim((0, ymax))
 ax.set_ylabel('Landfall count')
 ax.set_xticklabels(gatedf['label'][::2], rotation='vertical')
-ax.text(0.05, 0.93, 'r = %0.3f' % cor, transform = ax.transAxes,)
-ax.legend()
+ax.text(0.05, 0.93, cor_text, transform=ax.transAxes)
+legend_handles = [
+    Line2D([], [], linestyle='None', marker='*', color='r', markersize=10, label=OBS_LABEL),
+    Line2D([], [], linestyle='-', color='k', linewidth=2, label='Downscaling'),
+]
+ax.legend(handles=legend_handles)
 savefig("%s/%s/landfall.png" % (namelist.base_directory, exp_name), bbox_inches='tight')
 
 # Plot boxplot of the aggregated landfall rates:
@@ -359,7 +381,7 @@ fig, ax = plt.subplots(1, 1, figsize=(12, 6), sharex=True)
 ax.boxplot(agglfsamples, patch_artist=True,
            medianprops=dict(color='k'),
            flierprops=dict(marker='.', markersize=5))
-ax.plot(obsagglf.gate, obsagglf['prob'],'r*', markersize=10, label="Obs (1980 - 2021)")
+ax.plot(obsagglf.gate, obsagglf['prob'],'r*', markersize=10, label="Obs (1980 - 2020)")
 ax.set_xlim((0, 8))
 ax.set_xticks(np.arange(0, 9))
 #ax.set_yticks(np.arange(0, 0.15, .01))
@@ -367,5 +389,9 @@ ax.set_xticks(np.arange(0, 9))
 ax.set_ylabel('Probability of landfall')
 ax.set_xticklabels(gateaggdf['label'], rotation='vertical')
 #ax.text(0.05, 0.93, 'r = %0.3f' % cor, transform = ax.transAxes,)
-ax.legend()
+legend_handles = [
+    Line2D([], [], linestyle='None', marker='*', color='r', markersize=10, label=OBS_LABEL),
+    Line2D([], [], linestyle='-', color='k', linewidth=2, label='Downscaling'),
+]
+ax.legend(handles=legend_handles)
 savefig("%s/%s/agglandfall.png" % (namelist.base_directory, exp_name), bbox_inches='tight')

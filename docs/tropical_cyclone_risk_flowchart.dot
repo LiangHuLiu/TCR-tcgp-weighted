@@ -1,0 +1,33 @@
+digraph TropicalCycloneRiskWorkflow {
+  graph [rankdir=LR, fontsize=10, fontname="Helvetica", labelloc=t, label="Tropical Cyclone Risk Model Workflow"];
+  node [shape=box, style="rounded,filled", fillcolor="#eef5ff", color="#4a6fa5", fontname="Helvetica", fontsize=10];
+  edge [color="#4a6fa5", arrowsize=0.8, penwidth=1.1];
+
+  A [label="Set Configuration\nnamelist.py"];
+  B [label="Load Climate Inputs\nERA5 / CMIP6 NetCDF"];
+  C [label="Generate Land/Basin Masks\nscripts/generate_land_masks.py"];
+  D [label="Compute Environmental Wind Stats\ntrack/env_wind.py -> env_wnd_*.nc"];
+  E [label="Compute Thermodynamic Fields\nthermo/calc_thermo.py -> thermo_*.nc"];
+  F [label="Compute Genesis Field (TCGP)\ngenesis/calc_genesis.py -> tcgp_*.nc"];
+  G [label="Run Downscaling Loop\nutil/compute.py (yearly)"];
+  H [label="Random Seed in Space/Time"];
+  I [shape=diamond, fillcolor="#fff4e6", color="#c17d11", label="Seed passes checks?\nOcean + TCGP + PI + latitude"];
+  J [label="Integrate Track + Intensity\nintensity/coupled_fast.py"];
+  K [shape=diamond, fillcolor="#fff4e6", color="#c17d11", label="Storm passes thresholds?\n2-day, lifetime, vmax"];
+  L [label="Compute Diagnostics\nvmax, rmax, r34, env winds"];
+  M [label="Write Outputs\ntracks_*.nc + seed/tc CSVs"];
+  N [label="Plot/Postprocess\nscripts/plot*.py"];
+
+  A -> B -> C;
+  C -> D;
+  C -> E;
+  D -> F;
+  E -> F;
+  F -> G -> H -> I;
+  I -> H [label="No", fontname="Helvetica", fontsize=9, color="#8a4f00"];
+  I -> J [label="Yes", fontname="Helvetica", fontsize=9, color="#8a4f00"];
+  J -> K;
+  K -> H [label="No", fontname="Helvetica", fontsize=9, color="#8a4f00"];
+  K -> L [label="Yes", fontname="Helvetica", fontsize=9, color="#8a4f00"];
+  L -> M -> N;
+}

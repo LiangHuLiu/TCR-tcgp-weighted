@@ -17,7 +17,13 @@ def _open_fns(fns):
     if len(fns) == 1:
         ds = xr.open_dataset(fns[0])
     else:
-        ds = xr.open_mfdataset(fns, concat_dim = "time", combine = "nested", data_vars="minimal")
+        ds = xr.open_mfdataset(
+            fns,
+            concat_dim="time",
+            combine="nested",
+            data_vars="minimal",
+            compat="no_conflicts",
+        )
     return ds
 
 def _glob_prefix(var_prefix):

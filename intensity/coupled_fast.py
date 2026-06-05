@@ -130,9 +130,22 @@ class Coupled_FAST(bam_track.BetaAdvectionTrack):
         chi = self._calc_chi(clon, clat)
         return (self._calc_S(env_wnds) * chi)
 
+    def _calc_land_Ck(self, clon, clat):
+        lon = clon % 360
+        if 105 <= lon <= 155 and -45 <= clat <= -5:
+            wa_bounds = getattr(namelist, "Cd_land_inland_wa_bounds", None)
+            if wa_bounds is not None:
+                lon_min, lon_max, lat_min, lat_max = wa_bounds
+                if lon_min <= lon <= lon_max and lat_min <= clat <= lat_max:
+                    return namelist.Cd_land_inland_wa
+            if lon < namelist.Cd_land_au_split_lon:
+                return namelist.Cd_land_west_au
+            return namelist.Cd_land_east_au
+        return namelist.Cd_land
+
     def _calc_Ck(self, clon, clat):
         if self._get_over_land(clon, clat):
-            Ck = namelist.Cd_land
+            Ck = self._calc_land_Ck(clon, clat)
         else:
             Ck = self.Ck
         return Ck

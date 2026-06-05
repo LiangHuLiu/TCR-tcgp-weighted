@@ -82,19 +82,24 @@ def compute_thermo(dt_start, dt_end):
             hus = hus.reindex({input.get_lvl_key(): lvl[::-1]})
             lvl_d = lvl_d[::-1]
 
+        lvl_units = getattr(lvl, "units", "")
         p_midlevel = namelist.p_midlevel                    # Pa
-        if lvl.units in ['millibars', 'hPa']:
+        if lvl_units in ["millibars", "hPa"]:
             lvl_d *= 100                                    # needs to be in Pa
             p_midlevel = namelist.p_midlevel / 100          # hPa
-            lvl_mid = lvl.sel({input.get_lvl_key(): p_midlevel}, method = 'nearest')
 
         # TODO: Check units of psl, ta, and hus
         vmax_args = (sst_interp, psl.data, lvl_d, ta.data, hus.data)
         vmax[i, :, :] = thermo.CAPE_PI_vectorized(*vmax_args)
-        ta_midlevel = ta.sel({input.get_lvl_key(): p_midlevel}, method = 'nearest').data
-        hus_midlevel = hus.sel({input.get_lvl_key(): p_midlevel}, method = 'nearest').data
+        lvl_key = input.get_lvl_key()
+        ta_sel = ta.sel({lvl_key: p_midlevel}, method="nearest")
+        hus_sel = hus.sel({lvl_key: p_midlevel}, method="nearest")
+        ta_midlevel = ta_sel.data
+        hus_midlevel = hus_sel.data
 
-        p_midlevel_Pa = float(lvl_mid) * 100 if lvl_mid.units in ['millibars', 'hPa'] else float(lvl_mid)
+        lvl_mid = ta_sel[lvl_key]
+        lvl_mid_units = getattr(lvl_mid, "units", lvl_units)
+        p_midlevel_Pa = float(lvl_mid) * 100 if lvl_mid_units in ["millibars", "hPa"] else float(lvl_mid)
         chi_args = (sst_interp, psl.data, ta_midlevel,
                     p_midlevel_Pa, hus_midlevel)
         chi[i, :, :] = np.minimum(np.maximum(thermo.sat_deficit(*chi_args), 0), 10)

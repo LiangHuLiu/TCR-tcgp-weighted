@@ -1,0 +1,21 @@
+years=1980-2021 threshold_ms=18.006
+
+[NW_WA_coastal] lon=112-124 lat=-22--15 obs_mean=0.3478 obs_sum=29.2143
+old_west_cd      nfiles=10 raw_mean=0.4370 filt_mean=0.3405 filt/raw=0.779 raw/obs=1.256 filt/obs=0.979
+new_inland_wa    nfiles=10 raw_mean=0.4427 filt_mean=0.3383 filt/raw=0.764 raw/obs=1.273 filt/obs=0.973
+new_filtered_minus_old=-0.0022  pct_change=-0.6%
+
+[remaining_red_core] lon=110-122 lat=-22--16 obs_mean=0.3647 obs_sum=26.2619
+old_west_cd      nfiles=10 raw_mean=0.4406 filt_mean=0.3504 filt/raw=0.795 raw/obs=1.208 filt/obs=0.961
+new_inland_wa    nfiles=10 raw_mean=0.4466 filt_mean=0.3496 filt/raw=0.783 raw/obs=1.224 filt/obs=0.959
+new_filtered_minus_old=-0.0007  pct_change=-0.2%
+
+[inland_wa_tuned_box] lon=112-126 lat=-27--18 obs_mean=0.1863 obs_sum=23.4762
+old_west_cd      nfiles=10 raw_mean=0.3467 filt_mean=0.1494 filt/raw=0.431 raw/obs=1.861 filt/obs=0.802
+new_inland_wa    nfiles=10 raw_mean=0.3605 filt_mean=0.1655 filt/raw=0.459 raw/obs=1.935 filt/obs=0.888
+new_filtered_minus_old=+0.0161  pct_change=+10.8%
+
+[broader_wa_inland] lon=110-130 lat=-30--18 obs_mean=0.1296 obs_sum=31.0952
+old_west_cd      nfiles=10 raw_mean=0.2960 filt_mean=0.0992 filt/raw=0.335 raw/obs=2.284 filt/obs=0.765
+new_inland_wa    nfiles=10 raw_mean=0.3093 filt_mean=0.1081 filt/raw=0.349 raw/obs=2.387 filt/obs=0.834
+new_filtered_minus_old=+0.0089  pct_change=+9.0%

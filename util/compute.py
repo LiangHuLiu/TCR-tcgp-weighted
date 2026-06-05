@@ -19,6 +19,52 @@ from wind import tc_wind
 from genesis import calc_genesis
 from util import basins, input, mat
 
+def _time_slice(ds, dt_start, dt_end):
+    """
+    Return a slice object that matches ds.time type:
+    - if ds.time is datetime64 -> slice using real datetimes
+    - else -> use input.convert_from_datetime to match encoding
+    """
+    t = ds["time"]
+    if np.issubdtype(t.dtype, np.datetime64):
+        return slice(np.datetime64(dt_start), np.datetime64(dt_end))
+    else:
+        tb = input.convert_from_datetime(ds, [dt_start, dt_end])
+        return slice(tb[0], tb[1])
+
+
+def _prepare_rh_for_seeding(rh_mid, fallback=0.3):
+    """
+    Fill holes in RH before building the spline interpolator used for seeding.
+
+    RectBivariateSpline is not robust to NaNs anywhere in the input field, so we
+    first interpolate gaps along longitude and latitude and only then apply a
+    conservative fallback for any remaining missing values.
+    """
+    rh_seed = rh_mid.interpolate_na(dim="lon", method="linear", fill_value="extrapolate")
+    rh_seed = rh_seed.interpolate_na(dim="lat", method="linear", fill_value="extrapolate")
+    return rh_seed.fillna(fallback)
+
+
+def _nanmax_tcgp_lat_band(tcgp_fields, lat_values, lat_min=-40.0, lat_max=40.0):
+    """
+    Return the maximum TCGP value within a latitude band across one field or a
+    collection of fields.
+    """
+    tcgp_arr = np.asarray(tcgp_fields)
+    lat_arr = np.asarray(lat_values)
+    lat_mask = (lat_arr >= lat_min) & (lat_arr <= lat_max)
+
+    if not np.any(lat_mask):
+        return float(np.nanmax(tcgp_arr))
+
+    if tcgp_arr.ndim == 2:
+        tcgp_band = tcgp_arr[lat_mask, :]
+    else:
+        tcgp_band = tcgp_arr[:, lat_mask, ...]
+
+    return float(np.nanmax(tcgp_band))
+
 """
 Driver function to compute zonal and meridional wind monthly mean and
 covariances, potential intensity, GPI, and saturation deficit.
@@ -73,31 +119,64 @@ def run_tracks(year, n_tracks, b, data_ts):
     print(f"Generating tracks for {year}")
     # Load thermodynamic and ocean variables.
     fn_th = calc_thermo.get_fn_thermo()
-    ds = xr.open_dataset(fn_th)
-    dt_year_start = datetime.datetime(year-1, 12, 31)
-    dt_year_end = datetime.datetime(year, 12, 31)
-    dt_bounds = input.convert_from_datetime(ds, [dt_year_start, dt_year_end])
-    ds = ds.sel(time=slice(dt_bounds[0], dt_bounds[1])).load()
-    lon = ds['lon'].data
-    lat = ds['lat'].data
+    ds0 = xr.open_dataset(fn_th)
+
+    dt_year_start = datetime.datetime(year - 1, 12, 31)
+    dt_year_end   = datetime.datetime(year, 12, 31)
+
+    ts = _time_slice(ds0, dt_year_start, dt_year_end)
+
+    need_vars = ["vmax", "rh_mid", "chi"]
+    ds = ds0[need_vars].sel(time=ts)
+
+    # IMPORTANT: fail fast if empty
+    if ds.sizes.get("time", 0) == 0:
+        raise ValueError(
+            f"Empty thermo time slice for year={year}. "
+            f"Requested {dt_year_start}..{dt_year_end}. "
+            f"Dataset time range: {ds0.time.values[0]} .. {ds0.time.values[-1]}"
+        )
+
+    # coords
+    lon = ds0["lon"].data
+    lat = ds0["lat"].data
+
+    ds = ds.load()
+
+    vpot = ds["vmax"] * namelist.PI_reduc * np.sqrt(namelist.Ck / namelist.Cd)
+    rh_mid = ds["rh_mid"]
+    rh_mid_seed = _prepare_rh_for_seeding(rh_mid)
+    chi = ds["chi"]
+
     mld = ocean.mld_climatology(year, basins.TC_Basin('GL'))
     strat = ocean.strat_climatology(year, basins.TC_Basin('GL'))    # Make sure latitude is increasing.
-    vpot = ds['vmax'] * namelist.PI_reduc * np.sqrt(namelist.Ck / namelist.Cd)
-    rh_mid = ds['rh_mid']
-    chi = ds['chi']
 
     if (lat[0] - lat[1]) > 0:
         vpot = vpot.reindex({'lat': lat[::-1]})
         rh_mid = rh_mid.reindex({'lat': lat[::-1]})
+        rh_mid_seed = rh_mid_seed.reindex({'lat': lat[::-1]})
         chi = chi.reindex({'lat': lat[::-1]})
         lat = lat[::-1]
 
     # Load genesis parameter:
     fn_tcgp = calc_genesis.get_fn_tcgp()
-    gds = xr.open_dataset(fn_tcgp)
-    gds = gds.sel(time=slice(dt_bounds[0], dt_bounds[1])).load()
-    glon = gds['longitude'].data
-    glat = gds['latitude'].data
+    gds0 = xr.open_dataset(fn_tcgp)
+
+    gts = _time_slice(gds0, dt_year_start, dt_year_end)
+    gds = gds0[["tcgp"]].sel(time=gts)
+
+    if gds.sizes.get("time", 0) == 0:
+        raise ValueError(
+            f"Empty tcgp time slice for year={year}. "
+            f"Requested {dt_year_start}..{dt_year_end}. "
+            f"Dataset time range: {gds0.time.values[0]} .. {gds0.time.values[-1]}"
+        )
+
+    glon = (gds0["longitude"] if "longitude" in gds0 else gds0["lon"]).data
+    glat = (gds0["latitude"]  if "latitude"  in gds0 else gds0["lat"]).data
+
+    gds = gds.load()
+
     tcgp = gds['tcgp']
     if (glat[0] - glat[1]) < 0:                                   # Make sure latitude is increasing  - possibly temporary (WCA: 2024-09-04)
         tcgp = tcgp.reindex({'lat': glat[::-1]})
@@ -132,8 +211,16 @@ def run_tracks(year, n_tracks, b, data_ts):
         for i in range(12):
             dt_month = datetime.datetime(year, i + 1, 15)
             ds_dt_month = input.convert_from_datetime(ds_wnd, [dt_month])[0]
-            vpot_month = np.nan_to_num(vpot.interp(time = ds_dt_month).data, 0)
-            rh_mid_month = rh_mid.interp(time = ds_dt_month).data
+
+            # ds_dt_month is likely a list/array of python datetime objects
+            if np.issubdtype(vpot["time"].dtype, np.datetime64):
+                ds_dt_month_x = np.array(ds_dt_month, dtype="datetime64[ns]")
+            else:
+                ds_dt_month_x = input.convert_from_datetime(ds0, ds_dt_month)
+
+            vpot_month = np.nan_to_num(vpot.interp(time=ds_dt_month_x).data, 0)
+            
+            rh_mid_month = rh_mid_seed.interp(time = ds_dt_month).data
             chi_month = chi.interp(time = ds_dt_month).data
             chi_month[np.isnan(chi_month)] = 5
             m_init_fx[i] = mat.interp2_fx(lon, lat, rh_mid_month)
@@ -145,7 +232,7 @@ def run_tracks(year, n_tracks, b, data_ts):
             cpl_fast[i].init_fields(lon, lat, chi_month, vpot_month, mld_month, strat_month)
             gds_dt_month = input.convert_from_datetime(gds, [dt_month])[0]
             tcgp_month[i] = np.nan_to_num(tcgp.interp(time=gds_dt_month).data, 0)
-            tcgp_init_fx[i] = mat.interp2_fx(tcgp['longitude'], tcgp['latitude'], tcgp_month[i])
+            tcgp_init_fx[i] = mat.interp2_fx(tcgp["longitude"] if "longitude" in tcgp.coords else tcgp["lon"], tcgp["latitude"] if "latitude" in tcgp.coords else tcgp["lat"], tcgp_month[i])
 
     if data_ts == '6-hourly':
         cpl_fast = [0] * 1460
@@ -167,7 +254,7 @@ def run_tracks(year, n_tracks, b, data_ts):
             ds_dt_6hr = input.convert_from_datetime(ds_wnd, [dt_6hr])[0]
             print(i, ds_dt_6hr)
             vpot_6hr = np.nan_to_num(vpot.interp(time = ds_dt_6hr).data, 0)
-            rh_mid_6hr = rh_mid.interp(time = ds_dt_6hr).data
+            rh_mid_6hr = rh_mid_seed.interp(time = ds_dt_6hr).data
             chi_6hr = chi.interp(time = ds_dt_6hr).data
             chi_6hr[np.isnan(chi_6hr)] = 5
             m_init_fx[i] = mat.interp2_fx(lon, lat, rh_mid_6hr)
@@ -180,7 +267,7 @@ def run_tracks(year, n_tracks, b, data_ts):
             cpl_fast[i].init_fields(lon, lat, chi_6hr, vpot_6hr, mld_month, strat_month)
             gds_dt_6hr = input.convert_from_datetime(gds, [dt_6hr])[0]
             tcgp_6hr[i] = np.nan_to_num(tcgp.interp(time=gds_dt_6hr).data, 0)
-            tcgp_init_fx[i] = mat.interp2_fx(tcgp['longitude'], tcgp['latitude'], tcgp_6hr[i])
+            tcgp_init_fx[i] = mat.interp2_fx(tcgp["longitude"] if "longitude" in tcgp.coords else tcgp["lon"], tcgp["latitude"] if "latitude" in tcgp.coords else tcgp["lat"], tcgp_6hr[i])
 
     # Output vectors.
     nt = 0
@@ -201,6 +288,7 @@ def run_tracks(year, n_tracks, b, data_ts):
 
     while nt < n_tracks:
         seed_passed = False
+        rh_init = np.nan
         while not seed_passed:
             # Random genesis location for the seed (weighted by area).
             # Ensure that it is located within the basin and over ocean.
@@ -234,24 +322,35 @@ def run_tracks(year, n_tracks, b, data_ts):
             # Discard seeds with increasing probability equatorwards.
             # If PI is less than 35 m/s, do not integrate, but treat as a seed.
             pi_gen = float(fast.f_vpot.ev(gen_lon, gen_lat))
-            lat_vort_power = namelist.lat_vort_power[basin_ids[basin_idx]]
-            prob_lowlat = np.power(np.minimum(np.maximum((np.abs(gen_lat) - namelist.lat_vort_fac) / 10.0, 0), 1), lat_vort_power)
-            rand_lowlat = np.random.uniform(0, 1, 1)[0]
+            # lat_vort_power = namelist.lat_vort_power[basin_ids[basin_idx]]
+            # prob_lowlat = np.power(np.minimum(np.maximum((np.abs(gen_lat) - namelist.lat_vort_fac) / 12.0, 0), 1), lat_vort_power)
+            # rand_lowlat = np.random.uniform(0, 1, 1)[0]
 
-            rand_tcgp = np.random.uniform(0, np.nanmax(tcgp_month), 1)[0]
-            tcgp = tcgp_init_fx[time_seed - 1].ev(gen_lon, gen_lat)
-            if (np.nanmax(basin_val) > 1e-3) and (rand_tcgp < tcgp): # and (rand_lowlat < prob_lowlat):
+            tcgp_seed_max = _nanmax_tcgp_lat_band(tcgp_month, glat, -40.0, 40.0)
+            rand_tcgp = np.random.uniform(0, tcgp_seed_max, 1)[0]
+            tcgp = float(tcgp_init_fx[time_seed - 1].ev(gen_lon, gen_lat))
+            rh_trial = float(m_init_fx[time_seed - 1].ev(gen_lon, gen_lat))
+            pass_basin_gate = bool(np.nanmax(basin_val) > 1e-3)
+            pass_tcgp_gate = bool(rand_tcgp < tcgp)
+            pass_rh_gate = bool(np.isfinite(rh_trial))
+            pass_pi_gate = bool(pi_gen > 35)
+            if pass_basin_gate and pass_tcgp_gate: # and (rand_lowlat < prob_lowlat):
+                if not pass_rh_gate:
+                    # Skip seeds where RH interpolation is undefined at genesis point.
+                    continue
                 n_seeds[basin_idx, time_seed-1] += 1
                 seed_df = pd.DataFrame([[gen_lat,gen_lon,time_seed,year]],columns=['lat','lon','month','year'])
                 seeds_df_list.append(seed_df)
-                if (pi_gen > 35):
+                if pass_pi_gate:
+                    rh_init = rh_trial
                     seed_passed = True
 
         # Set the initial value of m to a function of relative humidity.
         v_init = namelist.seed_v_init_ms + np.random.randn(1)[0]
-        rh_init = float(m_init_fx[time_seed-1].ev(gen_lon, gen_lat))
-        rh_init = float(m_init_fx[time_seed-1].ev(gen_lon, gen_lat))
         m_init = np.maximum(0, namelist.f_mInit(rh_init))
+        if not np.isfinite(m_init):
+            # Defensive fallback: reject this seed and continue sampling.
+            continue
         fast.h_bl = namelist.atm_bl_depth[basin_ids[basin_idx]]
         fast.nwaves = namelist.N_sine_waves[basin_ids[basin_idx]]
         res = fast.gen_track(gen_lon, gen_lat, v_init, m_init)
@@ -298,9 +397,8 @@ def run_tracks(year, n_tracks, b, data_ts):
             tcs_df = pd.DataFrame([[gen_lat,gen_lon,time_seed,year]],columns=['lat','lon','month','year'])
             tcs_df_list.append(tcs_df)
 
-    seed_tries = pd.concat(seeds_df_list)
-    tc_tries = pd.concat(tcs_df_list)
-
+    seed_tries = pd.concat(seeds_df_list) if seeds_df_list else pd.DataFrame(columns=['lat', 'lon', 'month', 'year'])
+    tc_tries = pd.concat(tcs_df_list) if tcs_df_list else pd.DataFrame(columns=['lat', 'lon', 'month', 'year'])
     return((tc_lon, tc_lat, tc_v, tc_m, tc_vmax, tc_rmax, tc_r34, tc_env_wnds, tc_month, tc_basin, n_seeds, seed_tries, tc_tries))
 
 """
