@@ -1,0 +1,60 @@
+Saving model output to /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/era5/SH_1980_2021_tcgp_weight_lat_weight_v3/
+Generating land masks...
+Computing monthly mean and variance of environmental wind...
+Time Elapsed: 0.000503 s
+Computing thermodynamic variables...
+Time Elapsed: 0.000318 s
+Computing genesis parameter
+Saved /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/era5/tcgp_era5_198001_202112.nc
+Time Elapsed: 97.345989 s
+Running tracks for basin GL...
+Generating tracks for 1995
+Generating tracks for 2016
+Generating tracks for 1994
+Generating tracks for 2009
+Generating tracks for 1993
+Generating tracks for 2020
+Generating tracks for 2003
+Generating tracks for 1985
+Generating tracks for 1998
+Generating tracks for 2017
+Generating tracks for 1986
+1986-02-15T00:00:00
+1986-02-15T00:00:00
+1986-02-15T00:00:00
+1986-02-15T00:00:00
+1986-02-15T00:00:00
+1986-02-15T00:00:00
+Generating tracks for 2010
+Generating tracks for 1980
+Generating tracks for 1982
+Generating tracks for 2008
+Generating tracks for 1984
+Generating tracks for 2019
+Generating tracks for 1983
+Generating tracks for 1988
+Generating tracks for 2011
+Generating tracks for 1999
+Generating tracks for 1989
+Generating tracks for 2000
+Generating tracks for 2014
+Generating tracks for 2006
+Generating tracks for 1996
+Generating tracks for 2021
+Generating tracks for 2018
+Generating tracks for 2004
+Generating tracks for 2005
+Generating tracks for 1981
+Generating tracks for 2002
+Generating tracks for 1991
+Generating tracks for 2012
+Generating tracks for 2001
+Generating tracks for 2015
+Generating tracks for 2007
+Generating tracks for 1990
+Generating tracks for 1992
+Generating tracks for 1987
+Generating tracks for 1997
+Generating tracks for 2013
+Saved /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/era5/SH_1980_2021_tcgp_weight_lat_weight_v3/tracks_GL_era5_198001_202112.nc
+3361.884604692459

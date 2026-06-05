@@ -1,0 +1,14 @@
+Loading conda/analysis3-26.05
+  Loading requirement: singularity
+
+======================================================================================
+                  Resource Usage on 2026-06-05 10:57:25:
+   Job Id:             170027387.gadi-pbs
+   Project:            w85
+   Exit Status:        271 (Linux Signal 15 SIGTERM Termination)
+   Service Units:      104.13
+   NCPUs Requested:    40                  CPU Time Used: 02:52:08        
+   Memory Requested:   190.0GB               Memory Used: 139.76GB        
+   Walltime Requested: 48:00:00            Walltime Used: 01:05:46        
+   JobFS Requested:    400.0GB                JobFS Used: 296.0B          
+======================================================================================

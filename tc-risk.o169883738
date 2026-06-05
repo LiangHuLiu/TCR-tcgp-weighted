@@ -1,0 +1,15 @@
+Loading conda/analysis3-26.05
+  Loading requirement: singularity
+Elapsed Time: 16491 seconds
+
+======================================================================================
+                  Resource Usage on 2026-06-03 15:45:57:
+   Job Id:             169883738.gadi-pbs
+   Project:            w85
+   Exit Status:        0
+   Service Units:      435.26
+   NCPUs Requested:    40                  CPU Time Used: 21:52:34        
+   Memory Requested:   190.0GB               Memory Used: 141.69GB        
+   Walltime Requested: 48:00:00            Walltime Used: 04:34:54        
+   JobFS Requested:    400.0GB                JobFS Used: 296.0B          
+======================================================================================

@@ -1,0 +1,105 @@
+Saving model output to /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/SH_2060_2099_tcgp/
+Computing monthly mean and variance of environmental wind...
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2092/ssp585_ua_daily_2092.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2092/ssp585_va_daily_2092.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2066/ssp585_ua_daily_2066.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2066/ssp585_va_daily_2066.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2096/ssp585_ua_daily_2096.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2096/ssp585_va_daily_2096.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2076/ssp585_ua_daily_2076.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2076/ssp585_va_daily_2076.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2088/ssp585_ua_daily_2088.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2088/ssp585_va_daily_2088.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2098/ssp585_ua_daily_2098.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2098/ssp585_va_daily_2098.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2086/ssp585_ua_daily_2086.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2086/ssp585_va_daily_2086.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2068/ssp585_ua_daily_2068.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2068/ssp585_va_daily_2068.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2067/ssp585_ua_daily_2067.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2067/ssp585_va_daily_2067.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2061/ssp585_ua_daily_2061.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2061/ssp585_va_daily_2061.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2099/ssp585_ua_daily_2099.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2099/ssp585_va_daily_2099.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2084/ssp585_ua_daily_2084.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2084/ssp585_va_daily_2084.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2089/ssp585_ua_daily_2089.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2089/ssp585_va_daily_2089.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2073/ssp585_ua_daily_2073.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2073/ssp585_va_daily_2073.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2095/ssp585_ua_daily_2095.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2095/ssp585_va_daily_2095.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2072/ssp585_ua_daily_2072.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2072/ssp585_va_daily_2072.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2090/ssp585_ua_daily_2090.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2090/ssp585_va_daily_2090.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2097/ssp585_ua_daily_2097.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2097/ssp585_va_daily_2097.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2065/ssp585_ua_daily_2065.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2065/ssp585_va_daily_2065.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2071/ssp585_ua_daily_2071.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2071/ssp585_va_daily_2071.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2079/ssp585_ua_daily_2079.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2079/ssp585_va_daily_2079.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2062/ssp585_ua_daily_2062.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2062/ssp585_va_daily_2062.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2063/ssp585_ua_daily_2063.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2063/ssp585_va_daily_2063.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2100/ssp585_ua_daily_2100.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2100/ssp585_va_daily_2100.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2077/ssp585_ua_daily_2077.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2077/ssp585_va_daily_2077.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2060/ssp585_ua_daily_2060.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2060/ssp585_va_daily_2060.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2080/ssp585_ua_daily_2080.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2080/ssp585_va_daily_2080.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2069/ssp585_ua_daily_2069.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2069/ssp585_va_daily_2069.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2094/ssp585_ua_daily_2094.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2094/ssp585_va_daily_2094.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2074/ssp585_ua_daily_2074.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2074/ssp585_va_daily_2074.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2085/ssp585_ua_daily_2085.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2085/ssp585_va_daily_2085.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2093/ssp585_ua_daily_2093.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2093/ssp585_va_daily_2093.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2081/ssp585_ua_daily_2081.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2081/ssp585_va_daily_2081.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2091/ssp585_ua_daily_2091.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2091/ssp585_va_daily_2091.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2075/ssp585_ua_daily_2075.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2075/ssp585_va_daily_2075.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2087/ssp585_ua_daily_2087.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2087/ssp585_va_daily_2087.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2078/ssp585_ua_daily_2078.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2078/ssp585_va_daily_2078.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2083/ssp585_ua_daily_2083.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2083/ssp585_va_daily_2083.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2070/ssp585_ua_daily_2070.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2070/ssp585_va_daily_2070.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2064/ssp585_ua_daily_2064.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2064/ssp585_va_daily_2064.nc
+/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2082/ssp585_ua_daily_2082.nc /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/2082/ssp585_va_daily_2082.nc
+Saved /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/env_wnd_ssp585_206001_209912.nc
+Saved /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/env_wnd_ssp585_206001_209912.nc
+Time Elapsed: 3077.580765 s
+Computing thermodynamic variables...
+Saved /scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp585/thermo_ssp585_206001_209912.nc
+Time Elapsed: 160.645315 s
+Computing genesis parameter
+Traceback (most recent call last):
+  File "/g/data/xp65/public/apps/med_conda/envs/analysis3-26.05/lib/python3.12/site-packages/xarray/backends/file_manager.py", line 219, in _acquire_with_cache_info
+    file = self._cache[self._key]
+^^^^^^^^^^^
+  File "/g/data/xp65/public/apps/med_conda/envs/analysis3-26.05/lib/python3.12/site-packages/xarray/backends/lru_cache.py", line 56, in __getitem__
+    value = self._cache[key]
+^^^^^^^^^^^^^^^
+KeyError: [<class 'netCDF4._netCDF4.Dataset'>, ('/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp370/thermo_ssp370_206001_209912.nc',), 'r', (('clobber', True), ('diskless', False), ('format', 'NETCDF4'), ('persist', False)), '1a3e356c-1433-4b0a-93f3-a200aa1c4cb7']
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/run.py", line 37, in <module>
+    compute.compute_downscaling_inputs()
+  File "/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/util/compute.py", line 87, in compute_downscaling_inputs
+    calc_genesis.gen_genesis()
+  File "/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/genesis/calc_genesis.py", line 342, in gen_genesis
+    out = dask.compute(
+          ^^^^^^^^^^^^^
+  File "/g/data/xp65/public/apps/med_conda/envs/analysis3-26.05/lib/python3.12/site-packages/dask/base.py", line 685, in compute
+    results = schedule(expr, keys, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/genesis/calc_genesis.py", line 207, in compute_genesis
+    thermo_ds = xr.open_dataset(fn_th).sel(time=slice(dt_start, dt_end)).load()
+      ^^^^^^^^^^^^^^^^^
+  File "/g/data/xp65/public/apps/med_conda/envs/analysis3-26.05/lib/python3.12/site-packages/xarray/backends/api.py", line 606, in open_dataset
+    backend_ds = backend.open_dataset(
+      ^^^^^^^^^^^^^^^^^
+  File "/g/data/xp65/public/apps/med_conda/envs/analysis3-26.05/lib/python3.12/site-packages/xarray/backends/netCDF4_.py", line 771, in open_dataset
+    store = NetCDF4DataStore.open(
+  ^^^^^^^^^^^^^^^^^
+  File "/g/data/xp65/public/apps/med_conda/envs/analysis3-26.05/lib/python3.12/site-packages/xarray/backends/netCDF4_.py", line 529, in open
+    return cls(manager, group=group, mode=mode, lock=lock, autoclose=autoclose)
+  ^^^^^^^^^^^^^^^^^
+  File "/g/data/xp65/public/apps/med_conda/envs/analysis3-26.05/lib/python3.12/site-packages/xarray/backends/netCDF4_.py", line 429, in __init__
+    self.format = self.ds.data_model
+  ^^^^^^^^^^^^^^^^^
+  File "/g/data/xp65/public/apps/med_conda/envs/analysis3-26.05/lib/python3.12/site-packages/xarray/backends/netCDF4_.py", line 538, in ds
+    return self._acquire()
+  ^^^^^^^^^^^^^^^^^
+  File "/g/data/xp65/public/apps/med_conda/envs/analysis3-26.05/lib/python3.12/site-packages/xarray/backends/netCDF4_.py", line 532, in _acquire
+    with self._manager.acquire_context(needs_lock) as root:
+  ^^^^^^^^^^^^^^^^^
+  File "/g/data/xp65/public/apps/med_conda/envs/analysis3-26.05/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+^^^^^^^^^^^^^^^
+  File "/g/data/xp65/public/apps/med_conda/envs/analysis3-26.05/lib/python3.12/site-packages/xarray/backends/file_manager.py", line 207, in acquire_context
+    file, cached = self._acquire_with_cache_info(needs_lock)
+  ^^^^^^^^^^^^^^^^^
+  File "/g/data/xp65/public/apps/med_conda/envs/analysis3-26.05/lib/python3.12/site-packages/xarray/backends/file_manager.py", line 225, in _acquire_with_cache_info
+    file = self._opener(*self._args, **kwargs)
+^^^^^^^^^^^
+  File "src/netCDF4/_netCDF4.pyx", line 2521, in netCDF4._netCDF4.Dataset.__init__
+  File "src/netCDF4/_netCDF4.pyx", line 2158, in netCDF4._netCDF4._ensure_nc_success
+FileNotFoundError: [Errno 2] No such file or directory: '/scratch/w85/lh9573/tropical_cyclone_risk_craig/tropical_cyclone_risk/data/ACCESS-CM2/ssp370/thermo_ssp370_206001_209912.nc'

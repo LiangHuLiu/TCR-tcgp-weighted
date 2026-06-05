@@ -1,9 +1,7 @@
-*pycache*
-*pynb*
-*~
-*.nc
-*.status
-*.pyc
-data/*
-*.o[0-9][0-9]*
-*.log
+# 忽略所有 NetCDF 数据文件
+# *.nc
+# *.nc4
+# 如果有特定的输出或日志文件夹，也可以忽略掉：
+data/
+outputs/
+notebooks/
